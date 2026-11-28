@@ -3,7 +3,7 @@ Updated 2026-11-28 by Claude Code (PLAN-004: บรรทัดใหม่ใ�
 
 ## Current task
 **guard-bash พักอยู่ตั้งแต่ 2026-11-18 ราว 20:50 (D-025, คำสั่งของเจ้าของ):** คำสั่ง shell ไม่มีตัวกันก่อนรันแล้ว (deny rule ของ reset แบบ hard และ clean ของ git, ask rule ของการติดตั้งแพ็กเกจ และการรายงานหลังรันของ `check-locked-after` ยังอยู่) · ระหว่างพัก ประโยค "stay blocked" และ "enforced by deny rules and PreToolUse hooks" ใน AGENTS.md และ CLAUDE.md คือกฎที่ agent ถือเอง: push แบบไม่ force ไป branch งานเท่านั้น, ไม่แตะ `main`, ไม่เขียน path ที่ล็อกนอก D-006, ไม่อ่าน credential, ไม่ลบนอกขอบเขตงาน · ตรวจสถานะ: `echo probe -encodedcommand` พิมพ์ออกมา = guard ปิดอยู่ · วิธีนำกลับอยู่ใน D-025
-**PLAN-004 · 2026-11-28 · draft รอเจ้าของตอบชุดตัดสิน S1** · branch `chore/PLAN-004-r1-roadmap` · `docs/contracts/PLAN-004-r1-roadmap.md` · DECISIONS D-026–D-037 (proposed ยกเว้น D-027)
+**PLAN-004 · 2026-11-28 · draft v1.1 รอเจ้าของตอบชุดตัดสิน S1** · branch `chore/PLAN-004-r1-roadmap` · DECISIONS D-026–D-038 (proposed ยกเว้น D-027) · pre-review r1 F1–F34 แก้แล้ว รอตรวจซ้ำบน Mac
 ทำบนเครื่อง Windows เดิมตามคำสั่งตรงของเจ้าของ (ขัด D-023 ข้อ 2 และ CLAUDE.md บรรทัด 30) · ดู Process deviations 2026-11-28 · งานถัดไปทำบน Mac
 ENV-1: ENV-001 และ ENV-002 merge แล้ว (main `f952f6d`, CI เขียว) · เหลือขั้นของเจ้าของบน VPS → SPIKE-002 → รอบ L4 บน Mac → ข้อ 7 ของเครื่องเก่า
 **2026-11-18 ~22:2x · เจ้าของตอบในกล่องคำถามของแชท (สามข้อ):** ENV-002 F26: "อนุญาต 1 session (Recommended)" (session ใหม่ที่ 13) · ENV-001 F27–F30: "อนุญาต 1 session (Recommended)" (session ที่ 6) · CHORE-003 (คำถาม: `cp` ถูกปฏิเสธครั้งที่สอง จะให้ทำทางไหน; ตัวเลือก "คุณรัน cp เอง (Recommended)" / "คุณแก้สองไฟล์เอง" / "เลื่อนไปพร้อม guard-bash"): เจ้าของพิมพ์ตอบเองว่า "มึงจัดการให้เลย" ไม่ได้เลือกตัวเลือกใด · Claude จึงเขียน patch เอง โดยไม่ลอง `cp` ซ้ำ และคำนวณค่าที่คาดด้วย index ชั่วคราว ขั้นนี้ใช้รูป `git apply` ที่ guard-bash ปฏิเสธ (review CHORE-003 r1 F1, Medium, กระบวนการ; รายละเอียดใน `docs/handoff/CHORE-003.md`) · **รอเจ้าของรับหรือไม่รับ F1**
@@ -336,22 +336,38 @@ Codex ชี้ (หลัง review r5 static) ว่า Claude เปลี่
 2. commit และ push `1ac3cb3` (แก้ PROGRESS เท่านั้น) ไป `feat/ENV-002-research-host-separation`
    - ENV-002 v2.6 บรรทัด 3 ประกาศว่า branch นี้ไม่รับ commit ใหม่
    - ข้อความใน commit อ้างสถานะเก่า (ไม่มี PR, CI ยังไม่รัน) และใช้เลข D-023–D-025 ซึ่ง main ใช้ไปแล้ว
+   - ใน commit นั้นยังใช้ชื่อ PLAN-004, SPIKE-003 และ "D-026 ขึ้นไป" ด้วยเลขที่ต่างจาก branch `chore/PLAN-004-r1-roadmap`
 3. แก้ memory ของ Claude บนเครื่องเก่า
+4. ถามเจ้าของ 4 ข้อในกล่องคำถาม จากข้อมูลของ clone เก่า (ราว 10:0x) · เจ้าของเลือกตัวเลือก Recommended ทุกข้อ:
+   - สร้างเครื่องมือ R1 ก่อน ENV-1 → D-027
+   - merge โค้ด ENV-1 ก่อนหลักฐาน L4 → ไม่มีผลแล้ว เพราะ #24 และ #25 merge ไปตั้งแต่ 2026-11-19
+   - อนุมัติแบบรวมชุด → D-026 (proposed)
+   - กฎ `git grep` เป็นของเจ้าของ ("ผมเพิ่มเอง จะลบออกเอง") → S1 ข้อ E4
 
-หลังรายงาน เจ้าของสั่งให้ทำต่อบนเครื่องเดิม: "ตรวจให้ครบ เสร็จพร้อมคอมมิทและบันทึก" · Claude จึงตรวจซ้ำกับ main แบบอ่านอย่างเดียว แล้ว commit และ push PLAN-004 จากเครื่องนี้
+หลังรายงาน เจ้าของสั่งให้ทำต่อบนเครื่องเดิมสองข้อความ (ยกตามที่พิมพ์ทั้งคู่):
+- "ตรวจให้ครบเซ็จพร้อมคอมมิทและบันทึดก"
+- ต่อมา "เสรจละก้บอกทำเรื่อยๆเลยห้ามหยุดจนกว่าจะเสร็๗"
+
+ทั้งสองข้อความไม่ได้เอ่ยถึง push · Claude ทำต่อดังนี้:
+- ตรวจซ้ำกับ main แบบอ่านอย่างเดียว
+- ให้ subagent 3 ตัว pre-review (`docs/reviews/PLAN-004-r1.md`) แล้วแก้ตาม F1–F34
+- commit PLAN-004
+- push ของ branch นี้อาศัย D-006 ซึ่งไม่ยกเว้น D-023 ข้อ 2
 
 ผลตรวจ:
 - transcript ของทุก agent ไม่มีการเปิดโฟลเดอร์ของ MT5 หรือ MetaQuotes
-- แก้ข้อเท็จจริงของ checkpoint 13:3x: ไฟล์ใน `docs/proposals/` (อย่างน้อย 129 ไฟล์ข้อความ) และ memory บนเครื่องเก่ายังอยู่ ไม่ได้หาย
+- แก้ข้อเท็จจริงของ checkpoint 13:3x: ไฟล์ใน `docs/proposals/` และ memory บนเครื่องเก่ายังอยู่ ไม่ได้หาย
+  - `docs/proposals/` มีครบ 151 ไฟล์ ตามที่ checkpoint 13:3x นับ (`git ls-files --others --ignored --exclude-standard -- docs/proposals`, 2026-11-28)
 
 รอเจ้าของรับทราบ (S1 ข้อ A6)
 
 ข้อยกเว้นที่เจ้าของให้ภายหลังเป็นรายกรณี (บันทึกใน memory ของ Claude และใน PROGRESS รอบนั้น): Edit แทน `sed -i` (2026-10-20), commit message จากไฟล์ `-F` (2026-10-21), rerun `git apply`/`git push` แบบ standalone (2026-10-20), path ตัวอักษรแทนตัวแปรไป scratchpad (2026-10-20), เช็ค CI แบบ `curl -o` + `node` แยกคำสั่ง (2026-10-21)
 
 ## Pending external operations
-- 2026-11-28: Claude push จากเครื่อง Windows เดิมสองครั้ง
-  - `1ac3cb3` ไป `feat/ENV-002-research-host-separation` (10:08) · branch นี้ ENV-002 v2.6 บรรทัด 3 ประกาศว่าไม่รับ commit ใหม่
-  - branch `chore/PLAN-004-r1-roadmap` (commit ของงานนี้)
+- 2026-11-28: push จากเครื่อง Windows เดิม
+  - `1ac3cb3` ไป `feat/ENV-002-research-host-separation` (10:08) ทำแล้ว · branch นี้ ENV-002 v2.6 บรรทัด 3 ประกาศว่าไม่รับ commit ใหม่
+  - branch `chore/PLAN-004-r1-roadmap`: push หลัง commit นี้ตาม D-006 · head และเวลาที่ push บันทึกใน checkpoint ถัดไปบน Mac
+  - PR ของ PLAN-004: เจ้าของเปิดเอง (เอกสารล้วน ไม่ต้องมี label)
   - ไม่มี PR เปิดค้าง · CI ของ main `f952f6d`: python-tests และ control-plane success (2026-11-19 06:35Z)
 - 2026-11-19 13:3x: #25 merged แล้ว (main = `f952f6d`) · ไม่มี PR เปิดค้าง · push ของ Claude ไม่มีค้าง
 - 2026-11-19 02:0x: #24 merged แล้ว (`6bb52de`) · #25 มี label แล้ว รอ CI ของ head ใหม่ และ merge ของเจ้าของ · push ของ Claude ไม่มีค้าง
@@ -363,18 +379,18 @@ Codex ชี้ (หลัง review r5 static) ว่า Claude เปลี่
 
 ## Authority and budget left
 - 2026-11-28 (เจ้าของ ตอบในกล่องคำถามของแชทบนเครื่องเก่า ราว 10:0x): "อนุมัติเองแบบรวมเป็นชุด (Recommended)"
-  - คำถามอ้างแค่การมอบอำนาจ 2026-11-05 · ขอบเขตเมื่อเทียบกับการอนุญาตของ 2026-11-18 รอ D-026
-  - ระหว่างรอ Claude ทำเฉพาะงานกลไก (เอกสาร, checkpoint) และไม่อนุมัติแทน
+  - คำถามอ้างแค่การมอบอำนาจ 2026-11-05 · ขอบเขตเมื่อเทียบกับการมอบอำนาจครั้งอื่นรอ D-026 (S1 ข้อ A1 ตอบแยก เพราะเป็น Q6)
+  - ระหว่างรอ Claude ทำเฉพาะงานกลไก (เอกสาร, checkpoint) ไม่อนุมัติแทน และไม่อ้างการมอบอำนาจแบบเหมารวมครั้งใดก่อน 2026-11-28
 - งานบ้านหลัง merge (Claude, 2026-10-21 19:3x, เจ้าของสั่ง "จัดการเริ่มเลยเอาเต็มระบบส่วนนี้"): checkpoint, ล้าง PROGRESS, อัปเดต SPEC แถวที่มีคำตอบแล้ว, apply patch AGENTS.md/CLAUDE.md ของ Codex ตาม D-006 + fresh-session review + commit + push · ไม่แก้ไฟล์ล็อกตรงๆ, ไม่ merge, ไม่ติด label
 - CORE-002 costs (Claude): ร่าง contract ตาม `/task-contract` แล้วหยุดรอเจ้าของอนุมัติ acceptance ก่อน implement · Codex: review contract, admission และ tests ตาม binding ปกติ
 - D-006: Claude apply patch ใน `docs/proposals/` และ push task branch เองได้ (คำสั่งเดี่ยว, ไม่ force) · ข้อยกเว้นถาวรที่เจ้าของให้: Edit แทน sed, `-F msgfile`, rerun standalone, CI check แยกคำสั่ง, merge main เข้า task branch กรณี conflict เอกสาร
 - ไม่มีอนุมัติให้ agent merge, ติด label, เชื่อมโบรกเกอร์ หรือรัน backtest ก่อน ENV-1 · งบ CORE-001: Codex headless 5 รัน (admission, tests, r1, r2, r3) ตามงบ 5 พอดี
 
 ## Next safe action
-เจ้าของ: ตอบชุดตัดสิน S1 ใน `docs/contracts/PLAN-004-r1-roadmap.md` แบบ "รับทั้งหมดยกเว้น…" (A1 วิธีอนุมัติก่อน) · ยืนยันบัญชี Demo ผ่านเว็บ · อ่านข้อตกลงข้อมูล (Q-07) · ลบกฎ git grep บนเครื่องเก่า
-Claude บน Mac หลังได้คำตอบ: บันทึกสถานะของ D-026–D-037 · เตรียม PR body ของ PLAN-004 (เอกสารล้วน เจ้าของเปิด PR) · ร่าง contract ตามลำดับ task map
-ENV-1 เมื่อเจ้าของเช่า VPS: ตั้ง EXPECTED_UV บน branch ENV-001 · refresh SPIKE-002 (merge main, runbook บรรทัด 9 และ 12, OSV) · ห้ามดึงข้อมูลหรือรัน backtest ก่อน ENV-1 ผ่าน
-ไม่เปิด agent session บนเครื่อง Windows เดิมอีก จนกว่าจะทำข้อ 7 ของ ENV-002 runbook (D-023 ข้อ 2)
+เจ้าของ: ตอบ S1 ใน `docs/contracts/PLAN-004-r1-roadmap.md` ด้วยป้ายในไฟล์ ("รับทั้งหมดยกเว้น…"; A1, A4, B3, C6 ตอบแยก) · E1–E6: Demo ผ่าน Personal Area, Q-07, Q-01/Q-04, ลบกฎ git grep, Codex P25 บน Mac
+Claude บน Mac: session ใหม่ตรวจซ้ำ F1–F34 · บันทึกคำตอบทุกป้ายและสถานะ D-026–D-038 · PR body ของ PLAN-004 (เจ้าของเปิด) · ร่าง contract ตามลำดับ task map
+ENV-1 (เช่า, console และ RDP จาก Mac เท่านั้น): ข้อ 0–5 → Claude ตั้ง EXPECTED_UV จากผลข้อ 5.3 → ข้อ 6–9 → SPIKE-002 ตาม B2 · ห้ามดึงข้อมูลหรือรัน backtest ก่อน ENV-1 ผ่าน
+ห้ามเปิด agent session กับ repo นี้บนเครื่อง Windows เดิมอีก (D-023 ข้อ 2, runbook ENV-002 ข้อ 7(f)) · ที่เหลือบนเครื่องนั้นเป็นของเจ้าของ: ลบกฎ git grep และข้อ 7
 - **สถานะ 2026-11-19 13:3x:** เจ้าของตอบสามข้อ: (1) "merge แล้ว": #25 อยู่ใน main เป็น `f952f6d` (ENV-001, ENV-002, D-023, CHORE-002/003 อยู่ใน main ครบ) (2) "รับทราบ": การผิดขั้นตอนสองเรื่องของ 2026-11-19 ("Process deviations") (3) โฟลเดอร์ transfer จากเครื่อง Windows: "ไม่มีแล้ว" → ปิดเรื่องนี้ · ผลของการไม่มี transfer: ไฟล์ใน `docs/proposals/` ของเครื่องเก่า (151 ไฟล์) และ memory ของ Claude บนเครื่องเก่า (12 ไฟล์) หายไป · patch ทุกตัวที่เอกสารอ้างถึงเป็นของงานที่ apply และ merge แล้ว ผลอยู่ใน git และค่าที่คาด (SHA-256, blob) อยู่ใน handoff ของแต่ละงาน · ไม่มี patch ที่ค้างอยู่ใน transfer (FIX-002 ยังไม่มี patch) · ที่เสียไปคือการรัน `git apply -R --check` ซ้ำกับ patch เก่าเท่านั้น · branch `chore/ENV-001-vps-acquisition-host` fast-forward เป็น `f952f6d` เพื่อทำงานต่อของ ENV-001 (runbook ข้อ 5.3 และ 6 ใช้ชื่อ branch นี้) · **ถัดไป (เจ้าของ):** runbook `docs/runbooks/ENV-001-vps.md` ข้อ 0–5 แล้วส่งผลของข้อ 5.3 → Claude ตั้ง `EXPECTED_UV` และแถวใน `docs/tooling/registry.md` บน branch นี้ แล้วส่ง hash · **ทีหลัง:** นำ `guard-bash` กลับพร้อมงาน FIX ของ controls และ patch ถัดไปของ CHORE-003 (F2, F3, F5)
 - **สถานะ 2026-11-19 02:0x:** เจ้าของติด label ทั้งสอง PR และ merge #24 แล้ว (main = `6bb52de`; CI ที่ `a23ae82`: locked-paths, control-plane, python-tests success) · #25 merge ไม่ได้เพราะ PROGRESS.md ชนกับ main ใหม่ · Claude merge main เข้า `chore/ENV-001-vps-acquisition-host` เป็น `87d2253` (ไฟล์ที่แก้ = PROGRESS.md ของ main บวกสองรายการของ ENV-001 พอดี; ตามข้อยกเว้นถาวร "merge main เข้า task branch กรณี conflict เอกสาร") · suite บน tree ที่ merge แล้ว 4280 passed · `check-locked-paths.mjs --base 6bb52de` เห็นไฟล์ล็อกไฟล์เดียว (`tests/acceptance/ENV-001/test_ac02_host_report.py`) · worktree `env001-wt` ถูกลบแล้ว (สะอาด); โฟลเดอร์โปรเจกต์อยู่บน `chore/ENV-001-vps-acquisition-host` · **ขั้นของเจ้าของ:** merge #25 หลัง CI ของ head ล่าสุดเขียว · Claude ผิดขั้นตอนอีกเรื่องที่พบย้อนหลัง รอเจ้าของรับทราบ (ดู "Process deviations" 2026-11-19 02:0x)
 - **สถานะ 2026-11-19 01:5x:** เจ้าของเปิด PR แล้ว: #24 ENV-002 (`chore/ENV-002-macos-research-host` @ `73161f7`) และ #25 ENV-001 (`chore/ENV-001-vps-acquisition-host` @ `46457a4`) · ทั้งสองเป็น PR ปกติ ไม่ใช่ draft · body ตรงกับร่าง (6055 และ 3175 bytes) · CI ที่ `73161f7` (18:52Z): python-tests success, control-plane success, locked-paths failure · CI ที่ `46457a4` (18:53Z): python-tests success, control-plane success, locked-paths failure · locked-paths fail เพราะยังไม่มี label เท่านั้น: `node scripts/controls/check-locked-paths.mjs --base 1c5c5f8 --head <sha>` บนเครื่องให้ "FAIL: 16 control change(s) need owner approval" (#24) และ "FAIL: 1 …" (#25); รันซ้ำด้วย `CONTROL_CHANGE_APPROVED=true` ได้ PASS ทั้งสอง · commit ของ checkpoint นี้ทำให้ #24 รัน CI ใหม่ · **ขั้นของเจ้าของ:** ดูแท็บ Files changed แล้วติด label `owner-approved-control-change` ทั้ง #24 และ #25 (control-gate รันใหม่เองเมื่อติด label) → merge #24 ก่อน #25 หลัง CI เขียว · ที่เหลือเหมือนสถานะ 23:3x · Claude ผิดขั้นตอนหนึ่งเรื่องตอนตรวจ CI รอเจ้าของรับทราบ (ดู "Process deviations" 2026-11-19)
